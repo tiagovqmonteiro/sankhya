@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestão Consultoria Sankhya</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #171b26;
+  --surface2: #1e2333;
+  --border: #2a3045;
+  --border2: #363d55;
+  --navy: #1a4a8a;
+  --blue: #3b82f6;
+  --blue-dim: #1d3557;
+  --green: #22c55e;
+  --green-dim: #14532d;
+  --amber: #f59e0b;
+  --amber-dim: #451a03;
+  --red: #ef4444;
+  --red-dim: #450a0a;
+  --purple: #a855f7;
+  --purple-dim: #2e1065;
+  --teal: #14b8a6;
+  --teal-dim: #042f2e;
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* TOP BAR */
+.topbar {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(15,17,23,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex; align-items: center; gap: 0;
+  height: 52px;
+}
+.topbar-logo {
+  font-family: var(--mono); font-size: 13px; font-weight: 600;
+  color: var(--text); letter-spacing: 2px; text-transform: uppercase;
+  padding-right: 24px; border-right: 1px solid var(--border);
+  margin-right: 8px; white-space: nowrap;
+}
+.topbar-logo span { color: var(--blue); }
+.nav-btn {
+  background: none; border: none; color: var(--text3);
+  font-family: var(--mono); font-size: 11px; letter-spacing: 1px;
+  cursor: pointer; padding: 0 16px; height: 52px;
+  border-bottom: 2px solid transparent;
+  transition: all .2s; text-transform: uppercase;
+}
+.nav-btn:hover { color: var(--text); }
+.nav-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.save-indicator {
+  font-family: var(--mono); font-size: 10px; color: var(--text3);
+  display: flex; align-items: center; gap: 6px; transition: .3s;
+}
+.save-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+.btn-reset {
+  background: none; border: 1px solid var(--border2); color: var(--text3);
+  font-family: var(--mono); font-size: 10px; padding: 5px 12px;
+  border-radius: 4px; cursor: pointer; transition: .2s; letter-spacing: 1px;
+}
+.btn-reset:hover { border-color: var(--red); color: var(--red); }
+
+/* LAYOUT */
+.page { display: none; }
+.page.active { display: block; }
+.container { max-width: 1440px; margin: 0 auto; padding: 28px 24px; }
+
+/* PAGE HEADER */
+.pg-header { margin-bottom: 28px; }
+.pg-title { font-family: var(--mono); font-size: 20px; font-weight: 600; color: var(--text); letter-spacing: -0.5px; }
+.pg-sub { font-size: 12px; color: var(--text3); margin-top: 4px; font-family: var(--mono); }
+
+/* STAT CARDS */
+.stats-row { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; margin-bottom: 28px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 16px 18px;
+  transition: border-color .2s;
+}
+.stat-card:hover { border-color: var(--border2); }
+.stat-num { font-family: var(--mono); font-size: 30px; font-weight: 600; line-height: 1; margin-bottom: 6px; }
+.stat-lbl { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; font-family: var(--mono); }
+.stat-card.green .stat-num { color: var(--green); }
+.stat-card.blue  .stat-num { color: var(--blue); }
+.stat-card.amber .stat-num { color: var(--amber); }
+.stat-card.red   .stat-num { color: var(--red); }
+.stat-card.teal  .stat-num { color: var(--teal); }
+
+/* NOTICE */
+.notice {
+  background: var(--surface); border: 1px solid var(--border);
+  border-left: 3px solid var(--blue); border-radius: 6px;
+  padding: 10px 14px; font-size: 12px; color: var(--text2);
+  margin-bottom: 20px; line-height: 1.6;
+  font-family: var(--mono);
+}
+
+/* SECTION */
+.section { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 16px; overflow: hidden; }
+.section-hdr {
+  padding: 10px 16px; font-family: var(--mono); font-size: 11px;
+  font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--text2); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface2);
+}
+.section-hdr .dot { width: 8px; height: 8px; border-radius: 50%; }
+.dot-green { background: var(--green); }
+.dot-blue  { background: var(--blue); }
+.dot-amber { background: var(--amber); }
+.dot-red   { background: var(--red); }
+.dot-gray  { background: var(--text3); }
+.dot-teal  { background: var(--teal); }
+
+/* TABLE */
+table { width: 100%; border-collapse: collapse; }
+th {
+  padding: 8px 14px; text-align: left;
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  color: var(--text3); letter-spacing: 1.5px; text-transform: uppercase;
+  border-bottom: 1px solid var(--border); background: var(--surface2);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  font-size: 12px; vertical-align: top; line-height: 1.5;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,.02); }
+
+/* BADGES */
+.id-badge {
+  font-family: var(--mono); font-size: 11px; font-weight: 600;
+  color: var(--blue); background: var(--blue-dim);
+  border-radius: 4px; padding: 2px 7px; white-space: nowrap;
+}
+.novo-badge {
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
+  color: var(--teal); background: var(--teal-dim);
+  border-radius: 3px; padding: 1px 5px; margin-left: 4px;
+}
+
+/* STATUS SELECT — clicável */
+.status-select {
+  appearance: none; -webkit-appearance: none;
+  border: none; border-radius: 999px;
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  padding: 3px 10px; cursor: pointer; outline: none;
+  letter-spacing: .5px; transition: .15s;
+}
+.status-select:hover { filter: brightness(1.15); }
+.s-done  { background: var(--green-dim);  color: var(--green); }
+.s-prog  { background: var(--blue-dim);   color: var(--blue); }
+.s-pend  { background: var(--amber-dim);  color: var(--amber); }
+.s-block { background: var(--red-dim);    color: var(--red); }
+.s-check { background: var(--purple-dim); color: var(--purple); }
+
+/* PRIO BADGE */
+.prio-badge {
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  border-radius: 4px; padding: 2px 8px; white-space: nowrap;
+}
+.p-alta  { background: var(--red-dim);    color: var(--red); }
+.p-media { background: var(--amber-dim);  color: var(--amber); }
+.p-evol  { background: var(--blue-dim);   color: var(--blue); }
+.p-back  { background: #1e2333;           color: var(--text3); }
+
+/* EDITABLE CELL */
+.editable {
+  outline: none; border-radius: 4px; padding: 2px 4px;
+  transition: background .15s; min-width: 40px; display: inline-block;
+  word-break: break-word;
+}
+.editable:focus { background: var(--surface2); outline: 1px solid var(--border2); }
+.editable:hover:not(:focus) { background: rgba(255,255,255,.04); }
+.editable-placeholder:empty:before { content: attr(data-ph); color: var(--text3); font-style: italic; }
+
+/* FILTER ROW */
+.filter-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+.f-btn {
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text3); font-family: var(--mono); font-size: 10px;
+  padding: 5px 12px; border-radius: 4px; cursor: pointer;
+  transition: .15s; letter-spacing: .5px; text-transform: uppercase;
+}
+.f-btn:hover { border-color: var(--border2); color: var(--text2); }
+.f-btn.active { background: var(--blue-dim); border-color: var(--blue); color: var(--blue); }
+.f-search {
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text); font-family: var(--mono); font-size: 11px;
+  padding: 5px 12px; border-radius: 4px; flex: 1; min-width: 180px;
+  outline: none; transition: .15s;
+}
+.f-search:focus { border-color: var(--blue); }
+.f-search::placeholder { color: var(--text3); }
+
+/* DETALHE EXPANDÍVEL */
+.row-det { font-size: 11px; color: var(--text3); margin-top: 4px; line-height: 1.5; font-family: var(--mono); }
+.expand-btn {
+  background: none; border: none; color: var(--text3); cursor: pointer;
+  font-family: var(--mono); font-size: 9px; padding: 2px 6px;
+  border: 1px solid var(--border); border-radius: 3px; margin-top: 4px;
+  transition: .15s;
+}
+.expand-btn:hover { border-color: var(--border2); color: var(--text2); }
+
+/* GRID 2 cols */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+/* ATA */
+.ata-block { margin-bottom: 16px; }
+.ata-title {
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase; padding: 8px 14px;
+  border-radius: 6px 6px 0 0;
+}
+.ata-row { display: grid; grid-template-columns: 200px 1fr; border-bottom: 1px solid var(--border); }
+.ata-row:last-child { border-bottom: none; }
+.ata-lbl { padding: 10px 14px; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--text2); background: var(--surface2); border-right: 1px solid var(--border); }
+.ata-txt { padding: 10px 14px; font-size: 12px; color: var(--text2); line-height: 1.6; }
+
+/* HORAS */
+.hora-bar-wrap { background: var(--surface2); border-radius: 999px; height: 8px; margin: 8px 0; overflow: hidden; }
+.hora-bar { background: var(--blue); height: 100%; border-radius: 999px; transition: width 1s ease; }
+
+/* CALENDÁRIO */
+.cal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 12px; }
+.cal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; transition: border-color .2s; }
+.cal-card:hover { border-color: var(--border2); }
+.cal-hdr { padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+.cal-dt { font-family: var(--mono); font-size: 12px; font-weight: 600; }
+.cal-chip { font-family: var(--mono); font-size: 9px; padding: 2px 8px; border-radius: 999px; }
+.cal-body { padding: 10px 14px; font-size: 11px; color: var(--text2); line-height: 1.7; }
+.cal-dia { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-bottom: 6px; }
+.cal-tag { display: inline-block; background: var(--surface2); border: 1px solid var(--border); color: var(--text3); border-radius: 3px; padding: 1px 6px; font-family: var(--mono); font-size: 9px; margin: 2px 1px; }
+.c-done { border-color: var(--green-dim); }
+.c-done .cal-hdr { background: rgba(34,197,94,.08); }
+.c-done .cal-dt { color: var(--green); }
+.c-done .cal-chip { background: var(--green-dim); color: var(--green); }
+.c-next { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue-dim); }
+.c-next .cal-hdr { background: rgba(59,130,246,.1); }
+.c-next .cal-dt { color: var(--blue); }
+.c-next .cal-chip { background: var(--blue-dim); color: var(--blue); }
+.c-fut .cal-dt { color: var(--text2); }
+.c-fut .cal-chip { background: var(--surface2); color: var(--text3); }
+
+/* NOTA HOVER */
+.nota-input {
+  background: none; border: none; color: var(--amber);
+  font-family: var(--mono); font-size: 11px; width: 100%;
+  resize: none; outline: none; line-height: 1.5;
+  border-left: 2px solid var(--amber-dim); padding-left: 8px;
+  margin-top: 4px;
+}
+.nota-input:focus { border-left-color: var(--amber); }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+  background: var(--surface2); border: 1px solid var(--green);
+  color: var(--green); font-family: var(--mono); font-size: 11px;
+  padding: 8px 16px; border-radius: 6px;
+  opacity: 0; transform: translateY(8px);
+  transition: all .25s; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* LINK EXT */
+a { color: var(--blue); text-decoration: none; font-family: var(--mono); font-size: 11px; }
+a:hover { text-decoration: underline; }
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .stats-row { grid-template-columns: repeat(3,1fr); }
+  .grid2 { grid-template-columns: 1fr; }
+  .ata-row { grid-template-columns: 1fr; }
+}
+@media(max-width:600px){
+  .stats-row { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast">✓ Salvo automaticamente</div>
+
+<nav class="topbar">
+  <div class="topbar-logo">SKY<span>.</span>MGT</div>
+  <button class="nav-btn active" onclick="showPage('dashboard',this)">Dashboard</button>
+  <button class="nav-btn" onclick="showPage('pendencias',this)">Pendências</button>
+  <button class="nav-btn" onclick="showPage('ata',this)">Ata 08/05</button>
+  <button class="nav-btn" onclick="showPage('horas',this)">Horas</button>
+  <button class="nav-btn" onclick="showPage('agenda',this)">Agenda</button>
+  <div class="topbar-right">
+    <div class="save-indicator"><div class="save-dot"></div><span>auto-save ativo</span></div>
+    <button class="btn-reset" onclick="resetData()">↺ reset</button>
+  </div>
+</nav>
+
+<!-- ══════════ DASHBOARD ══════════ -->
+<div class="page active" id="page-dashboard">
+<div class="container">
+  <div class="pg-header">
+    <div class="pg-title">// dashboard</div>
+    <div class="pg-sub">Consultoria Sankhya · Tiago Monteiro × Lucas Cedraz · Atualizado: 08/05/2025</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card green"><div class="stat-num" id="cnt-done">0</div><div class="stat-lbl">✓ concluídos</div></div>
+    <div class="stat-card blue"><div class="stat-num" id="cnt-prog">0</div><div class="stat-lbl">↻ em andamento</div></div>
+    <div class="stat-card amber"><div class="stat-num" id="cnt-pend">0</div><div class="stat-lbl">○ pendentes</div></div>
+    <div class="stat-card red"><div class="stat-num" id="cnt-block">0</div><div class="stat-lbl">✕ bloqueados</div></div>
+    <div class="stat-card teal"><div class="stat-num" id="cnt-check">0</div><div class="stat-lbl">? a verificar</div></div>
+  </div>
+
+  <div class="notice">
+    📌 <strong>Reunião 08/05 concluída.</strong> 5 itens resolvidos. Bug de loop de e-mail identificado e corrigido.
+    Próxima agenda: <strong>Segunda-feira 12/05 às 14h</strong> — Foco: itens críticos #3, #5, #2 e confirmação do #4 em produção.
+  </div>
+
+  <div class="grid2">
+    <div class="section">
+      <div class="section-hdr"><div class="dot dot-red"></div>alta prioridade — ação imediata</div>
+      <table><tr><th>#</th><th>Pendência</th><th>Status</th></tr>
+      <tbody id="dash-alta"></tbody></table>
+    </div>
+    <div class="section">
+      <div class="section-hdr"><div class="dot dot-blue"></div>em andamento</div>
+      <table><tr><th>#</th><th>Pendência</th><th>Próximo passo</th></tr>
+      <tbody id="dash-prog"></tbody></table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-hdr"><div class="dot dot-green"></div>concluídos na reunião 08/05</div>
+    <table><tr><th>#</th><th>Item</th><th>Como foi resolvido</th></tr>
+    <tbody id="dash-done"></tbody></table>
+  </div>
+</div>
+</div>
+
+<!-- ══════════ PENDÊNCIAS ══════════ -->
+<div class="page" id="page-pendencias">
+<div class="container">
+  <div class="pg-header">
+    <div class="pg-title">// pendências</div>
+    <div class="pg-sub">Clique em qualquer campo para editar · Status clicável · Salvo automaticamente</div>
+  </div>
+  <div class="filter-row">
+    <input class="f-search" id="srch" type="text" placeholder="buscar..." oninput="renderPend()">
+    <button class="f-btn active" onclick="setF('prio','todos',this)">todos</button>
+    <button class="f-btn" onclick="setF('prio','Alta',this)">🔴 alta</button>
+    <button class="f-btn" onclick="setF('prio','Média',this)">🟡 média</button>
+    <button class="f-btn" onclick="setF('prio','Evolução',this)">🔵 evolução</button>
+    <button class="f-btn" onclick="setF('status','Concluído',this)">✅ concluído</button>
+    <button class="f-btn" onclick="setF('status','Bloqueado',this)">❌ bloqueado</button>
+  </div>
+  <div class="section">
+    <table>
+      <tr><th style="width:55px">#</th><th style="width:130px">Tema</th><th>Descrição</th><th style="width:110px">Prioridade</th><th style="width:95px">Agenda</th><th style="width:150px">Status</th><th>Próximo Passo</th><th style="width:80px">Resp.</th></tr>
+      <tbody id="tbl-pend"></tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:20px">
+    <button onclick="addItem()" style="background:var(--blue-dim);border:1px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:11px;padding:7px 16px;border-radius:4px;cursor:pointer;letter-spacing:1px;">+ adicionar pendência</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════ ATA ══════════ -->
+<div class="page" id="page-ata">
+<div class="container">
+  <div class="pg-header">
+    <div class="pg-title">// ata — 08/05/2025</div>
+    <div class="pg-sub">Tiago Monteiro × Lucas Cedraz (+ Paulo) · ~1h45min · 2 sessões</div>
+  </div>
+
+  <div class="ata-block">
+    <div class="ata-title" style="background:rgba(34,197,94,.1);color:var(--green);border:1px solid var(--green-dim);">✅ Concluídos na Reunião</div>
+    <div class="section" style="border-radius:0 0 8px 8px">
+      <div class="ata-row"><div class="ata-lbl">Naturezas (#11)</div><div class="ata-txt">Via filtro de ligação no Sankhya — não precisa de banco. Mais granular que Central de Certificação (que bloquearia em todas as TOPs).</div></div>
+      <div class="ata-row"><div class="ata-lbl">Campo Netlex (#4)</div><div class="ata-txt">Obrigatório via dicionário de dados (SUPE) — replica automaticamente para todos. Propagação no faturamento testada ao vivo. Tiago confirma com financeiro.</div></div>
+      <div class="ata-row"><div class="ata-lbl">Campo Comprador (#17)</div><div class="ata-txt">Configurado via SUPE. ⚠️ Alerta: puxa da tabela de usuários, não de Comprador/Vendedor — pode não levar para TGF_CABEC. Tiago monitora.</div></div>
+      <div class="ata-row"><div class="ata-lbl">Atalho Raio (#6)</div><div class="ata-txt">Criado e testado ao vivo. Movimentação Interna → Central de Compras funcionando.</div></div>
+      <div class="ata-row"><div class="ata-lbl">Documentação (#10)</div><div class="ata-txt">Tudo dentro do Sankhya: Ações Agendadas, Dicionário de Dados → Regra de Negócio, e DBE para procedures. BX Power tem tudo.</div></div>
+      <div class="ata-row"><div class="ata-lbl">Cancelamento (#15)</div><div class="ata-txt">Existe botão "Cancelar Nota" nativo. Muda para Cancelado e vai para aba Canceladas. Filtro padrão oculta canceladas. Dashboard ainda pendente.</div></div>
+    </div>
+  </div>
+
+  <div class="ata-block">
+    <div class="ata-title" style="background:rgba(59,130,246,.1);color:var(--blue);border:1px solid var(--blue-dim);">🔄 Em Andamento / Parcialmente Resolvido</div>
+    <div class="section" style="border-radius:0 0 8px 8px">
+      <div class="ata-row"><div class="ata-lbl">E-mail aprovação (#18)</div><div class="ata-txt">BUG: encoding (acentos/cedilhas no script copiado do bloco de notas) → disparou todo segundo. Desligado às pressas. Apenas Tiago recebeu (único com e-mail cadastrado). Ação: corrigir script + cadastrar e-mail de TODOS os aprovadores.</div></div>
+      <div class="ata-row"><div class="ata-lbl">Produtos ocultos (#1)</div><div class="ata-txt">Lucas vai testar filtro de ligação nativo. Se funcionar para natureza → funciona para produto. Req. Interna: nem mostrar. Sol. Compras: mostrar produto mas não o estoque.</div></div>
+      <div class="ata-row"><div class="ata-lbl">Foto produtos (#7)</div><div class="ata-txt">Investigado: Chrome com cache corrompido. Em outro navegador funciona (demora). Lucas vai abrir chamado no suporte Sankhya.</div></div>
+      <div class="ata-row"><div class="ata-lbl">Scripts banco (#8)</div><div class="ata-txt">Comprador: quando vazio → sistema coloca supervisor. Lucas vai alertar equipe. Campo puxa de usuários, pode não ir para TGF_CABEC.</div></div>
+    </div>
+  </div>
+
+  <div class="ata-block">
+    <div class="ata-title" style="background:rgba(245,158,11,.1);color:var(--amber);border:1px solid var(--amber-dim);">⏳ Discutido — Pendente de Execução</div>
+    <div class="section" style="border-radius:0 0 8px 8px">
+      <div class="ata-row"><div class="ata-lbl">TOPs Reembolso (#13)</div><div class="ata-txt">Escopo alinhado: TOP diferente por tipo. Caju pré-preenchido e oculto para antecipação. 2 campos beneficiário (CLT e PJ — tabelas distintas). Formulário externo HTML+Gmail em avaliação — Lucas vai mandar estimativa. AÇÃO: Tiago enviar lista de campos por TOP.</div></div>
+      <div class="ata-row"><div class="ata-lbl">Colaborador bem (#2)</div><div class="ata-txt">Bug: trocar empresa não atualiza funcionário automaticamente. Personalização pode resolver se nomes forem iguais. Sem solução definitiva ainda.</div></div>
+      <div class="ata-row"><div class="ata-lbl">Bloqueio pós-baixa (#5)</div><div class="ata-txt">Requer personalização + banco. Contrato atual sem acesso a edição de banco. Bloqueado até renovação.</div></div>
+    </div>
+  </div>
+
+  <div class="ata-block">
+    <div class="ata-title" style="background:rgba(20,184,166,.1);color:var(--teal);border:1px solid var(--teal-dim);">🆕 Identificado na Reunião (não estava no backlog)</div>
+    <div class="section" style="border-radius:0 0 8px 8px">
+      <div class="ata-row"><div class="ata-lbl">Aprovadores sem e-mail</div><div class="ata-txt">Vários aprovadores sem e-mail cadastrado no sistema. AÇÃO TIAGO: cadastrar e-mail de todos os aprovadores.</div></div>
+      <div class="ata-row"><div class="ata-lbl">SUPE = obrigatório global</div><div class="ata-txt">Descoberta: campo marcado via SUPE replica para TODOS automaticamente. Personalização afeta só quem tem aquela personalização. Estratégia padrão definida.</div></div>
+      <div class="ata-row"><div class="ata-lbl">Loop de e-mail</div><div class="ata-txt">APRENDIZADO: ao configurar ação agendada, marcar segundos/minutos corretamente ANTES de ativar. Testar com usuário isolado primeiro.</div></div>
+      <div class="ata-row"><div class="ata-lbl">Cancelamento nativo</div><div class="ata-txt">Funcionalidade existente que Tiago não conhecia. Mapear outras funcionalidades nativas antes de pedir personalizações.</div></div>
+      <div class="ata-row"><div class="ata-lbl">Cotação não divide</div><div class="ata-txt">Sol. de Compras NÃO vira duas cotações. Uma cotação PODE gerar pedidos diferentes (5 para comprador A, 5 para B).</div></div>
+    </div>
+  </div>
+
+  <div class="section" style="margin-top:20px">
+    <div class="section-hdr"><div class="dot dot-gray"></div>notas da reunião (editável)</div>
+    <div style="padding:12px 14px">
+      <textarea class="nota-input" id="ata-notes" rows="4" placeholder="Adicione notas adicionais da reunião..." oninput="saveNotes()"></textarea>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════ HORAS ══════════ -->
+<div class="page" id="page-horas">
+<div class="container">
+  <div class="pg-header">
+    <div class="pg-title">// controle de horas</div>
+    <div class="pg-sub">Consultor: Lucas Cedraz · Rotina: Seg e Sex 14h–17h (3h/sessão)</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card teal"><div class="stat-num" id="h-total">1,5h</div><div class="stat-lbl">horas utilizadas</div></div>
+    <div class="stat-card blue"><div class="stat-num">1</div><div class="stat-lbl">sessões realizadas</div></div>
+    <div class="stat-card green"><div class="stat-num">3h</div><div class="stat-lbl">próxima sessão</div></div>
+    <div class="stat-card amber"><div class="stat-num">12/05</div><div class="stat-lbl">próxima data</div></div>
+    <div class="stat-card red"><div class="stat-num" id="h-contratadas">—</div><div class="stat-lbl">horas contratadas</div></div>
+  </div>
+
+  <div class="notice">
+    🔗 Planilhas do consultor (externas, não editáveis aqui):<br>
+    <a href="https://docs.google.com/spreadsheets/d/1pajlrjB0LvX5W0exOXE35b7218RUjZ5k/edit" target="_blank">→ Planilha de Horas</a> &nbsp;&nbsp;
+    <a href="https://docs.google.com/spreadsheets/d/1ksxF1nPUTyni1PGBau5uIzwJjOkjbwy0/edit" target="_blank">→ Acompanhamento de Demandas</a>
+  </div>
+
+  <div class="section">
+    <div class="section-hdr"><div class="dot dot-blue"></div>histórico de sessões</div>
+    <table>
+      <tr><th>Data</th><th>Sessão</th><th>Duração</th><th>Itens Tratados</th><th>Resultado / Observações</th></tr>
+      <tbody id="tbl-horas"></tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:16px">
+    <button onclick="addSessao()" style="background:var(--blue-dim);border:1px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:11px;padding:7px 16px;border-radius:4px;cursor:pointer;letter-spacing:1px;">+ registrar nova sessão</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════ AGENDA ══════════ -->
+<div class="page" id="page-agenda">
+<div class="container">
+  <div class="pg-header">
+    <div class="pg-title">// agenda</div>
+    <div class="pg-sub">Seg e Sex · 14h–17h · Maio–Junho 2025 · Clique na pauta para editar</div>
+  </div>
+  <div class="cal-grid" id="cal-grid"></div>
+</div>
+</div>
+
+<script>
+// ── DEFAULT DATA ────────────────────────────────────────────────────────────
+const DEFAULT_ITEMS = [
+  {id:"#1",  tema:"Controles",    desc:"Ocultar produtos fora de 'Brindes' na Requisição Interna",                     prio:"Alta",     agenda:"Agenda 2", status:"Em andamento", prox:"Lucas testar filtro de ligação nativo",                                                   det:"Teste via filtro de ligação (dicionário de dados). Se funcionar para natureza, funciona para produto.", novo:false},
+  {id:"#2",  tema:"Gestão Bens",  desc:"Corrigir colaborador responsável pelo bem (empresa não atualiza auto.)",         prio:"Alta",     agenda:"Agenda 1", status:"Pendente",    prox:"Avaliar personalização para auto-atualizar funcionário ao trocar empresa",                det:"Bug demonstrado: trocar empresa não muda código do funcionário automaticamente.",              novo:false},
+  {id:"#3",  tema:"Financeiro",   desc:"Divergência de rateio: banco diferente da tela Mov. Financeira",                prio:"Alta",     agenda:"Agenda 1", status:"Pendente",    prox:"Agendar análise específica com Lucas",                                                     det:"Não tratado na reunião. Permanece crítico.",                                                  novo:false},
+  {id:"#4",  tema:"Financeiro",   desc:"Campo Netlex obrigatório + propagação automática no faturamento",               prio:"Alta",     agenda:"Agenda 1", status:"Em andamento",prox:"Tiago confirmar com financeiro se propagação OK em produção",                              det:"Campo obrigatório via SUPE (global). Propagação testada ao vivo. Aguardando confirmação.",    novo:false},
+  {id:"#5",  tema:"Controles",    desc:"Bloqueio total de edição (anexos) após baixa financeira",                       prio:"Alta",     agenda:"Agenda 1", status:"Bloqueado",   prox:"Aguardar acesso ao banco / renovação de contrato",                                         det:"Requer personalização + banco. Contrato atual sem acesso a edição de banco.",                 novo:false},
+  {id:"#6",  tema:"TOPs/Fluxos",  desc:"Atalho 'raio' da Movimentação Interna para Central de Compras",                prio:"Backlog",   agenda:"Agenda 4", status:"Concluído",  prox:"Validar com usuários",                                                                     det:"CONCLUÍDO: criado e testado ao vivo na reunião 08/05.",                                       novo:false},
+  {id:"#7",  tema:"Técnico",      desc:"Foto ausente no modo lista da Requisição Interna",                              prio:"Média",    agenda:"Agenda 4", status:"Em andamento",prox:"Lucas abrir chamado Sankhya. Tiago limpar cache Chrome.",                                  det:"Investigado: funciona em outro navegador. Chrome com cache corrompido.",                      novo:false},
+  {id:"#8",  tema:"Gestão Bens",  desc:"Validar scripts banco (comprador cotação + e-mail)",                            prio:"Média",    agenda:"Agenda 2", status:"Em andamento",prox:"Corrigir encoding e-mail. Cadastrar e-mail de todos os aprovadores. Retestar.",           det:"Parcialmente verificado. Bug de encoding no script de e-mail.",                               novo:false},
+  {id:"#9",  tema:"Gestão Bens",  desc:"Atualizar base de dados dos bens com colaborador responsável",                  prio:"Média",    agenda:"Agenda 2", status:"Bloqueado",   prox:"Aguardar acesso ao banco + resolução do #2",                                               det:"Sem acesso ao banco. Depende do #2.",                                                         novo:false},
+  {id:"#10", tema:"Documentação", desc:"Documentar personalizações do sistema/banco",                                   prio:"Backlog",   agenda:"Agenda 4", status:"Concluído",  prox:"Tiago documentar caminho interno via BX Power / DBE",                                      det:"CONCLUÍDO: documentação já existe no Sankhya (Ações Agendadas, Dicionário de Dados, DBE).",  novo:false},
+  {id:"#11", tema:"Controles",    desc:"Restringir Naturezas visíveis na Solicitação de Compras",                       prio:"Alta",     agenda:"Agenda 2", status:"Concluído",  prox:"Lucas adiantar filtro — executado ao final da reunião",                                    det:"CONCLUÍDO: via filtro de ligação no Sankhya. Lucas adiantou ao final da reunião 08/05.",      novo:false},
+  {id:"#12", tema:"Técnico",      desc:"Aumentar caracteres da descrição na Sol. de Compras para 1.000",                prio:"Média",    agenda:"Agenda 4", status:"Bloqueado",   prox:"Aguardar banco. Fazer junto com #16",                                                      det:"Requer banco. Agrupar com #16.",                                                              novo:false},
+  {id:"#13", tema:"TOPs/Fluxos",  desc:"TOPs reembolso/antecipação/cartão com campos ocultos pré-preenchidos",          prio:"Evolução", agenda:"Agenda 3", status:"Em andamento",prox:"Tiago: lista de campos por TOP. Lucas: estimativa formulário externo.",                    det:"Escopo alinhado. TOP diferente por tipo. Caju pré-preenchido oculto. 2 campos beneficiário.", novo:false},
+  {id:"#14a",tema:"TOPs/Fluxos",  desc:"Criar produtos Diária Alimentação (Coord/Demais, Nordeste/Sudeste) e Meia Diária",prio:"Evolução",agenda:"Agenda 3",status:"Pendente",   prox:"Criar após definição do escopo do #13",                                                    det:"Parte do fluxo de reembolso/antecipação.",                                                   novo:false},
+  {id:"#14b",tema:"Técnico",      desc:"Links externos para não consumir armazenamento no Sankhya",                     prio:"Backlog",   agenda:"Agenda 4", status:"Pendente",   prox:"Avaliar junto com formulário externo do #13",                                              det:"Sankhya sem solução nativa. Alternativa: formulário HTML externo.",                           novo:false},
+  {id:"#15", tema:"TOPs/Fluxos",  desc:"Solicitações canceladas no Dashboard + fluxo de cancelamento",                  prio:"Evolução", agenda:"Agenda 3", status:"Em andamento",prox:"Implementar visualização de canceladas no Dashboard",                                       det:"Botão cancelar existe nativamente. Dashboard ainda não mostra canceladas.",                   novo:false},
+  {id:"#16", tema:"Técnico",      desc:"Aumentar caracteres do campo de observação dos itens",                          prio:"Média",    agenda:"Agenda 4", status:"Bloqueado",   prox:"Fazer junto com #12 via banco",                                                           det:"Requer banco. Agrupar com #12.",                                                              novo:false},
+  {id:"#17", tema:"Financeiro",   desc:"Comprador obrigatório nas TOPs de Compra",                                      prio:"Média",    agenda:"Agenda 3", status:"Concluído",  prox:"Tiago verificar se comprador vai para TGF_CABEC no faturamento",                           det:"CONCLUÍDO: configurado via SUPE. Alerta: puxa de usuários, não de Comprador/Vendedor.",      novo:false},
+  {id:"#18", tema:"Automação",    desc:"Automação de e-mail para áreas: quem falta aprovar pedidos",                    prio:"Alta",     agenda:"Agenda 3", status:"Em andamento",prox:"1) Corrigir encoding script. 2) Cadastrar e-mail aprovadores. 3) Retestar.",              det:"Implementado parcialmente. Bug de encoding causou loop de e-mails. Desligado.",               novo:true},
+  {id:"#19", tema:"Automação",    desc:"Campo de data de necessidade na Solicitação de Compras",                        prio:"Média",    agenda:"Agenda 3", status:"Pendente",   prox:"Lucas avaliar campo nativo ou adicional. Tiago detalhar onde aparece.",                  det:"Novo item. Criar campo de data para solicitante informar quando precisa do item.",            novo:true},
+];
+
+const DEFAULT_SESSOES = [
+  {data:"08/05/2025", sessao:"Reunião Extraordinária (2 sessões)", dur:"~1h45min", itens:"#4 #6 #7 #8 #10 #11 #13 #15 #17 #18", resultado:"5 itens concluídos. Bug de loop de e-mail identificado e corrigido. Alinhamento de escopo do #13."},
+];
+
+const DEFAULT_AGENDAS = [
+  {dt:"08/05/2025", dia:"Quinta — Extraordinária", hora:"09h–10h30", pauta:"Pendências urgentes: restrições, campos obrigatórios, atalhos, e-mail, documentação", status:"done", itens:["#4 Netlex ✅","#6 Atalho ✅","#10 Docs ✅","#11 Naturezas ✅","#17 Comprador ✅","#18 E-mail 🔄"]},
+  {dt:"12/05/2025", dia:"Segunda", hora:"14h–17h", pauta:"Críticos: #3 rateio, #5 bloqueio pós-baixa, #2 colaborador bem, confirmar #4 produção, corrigir #18", status:"next", itens:["#3 Rateio divergente","#5 Bloqueio pós-baixa","#2 Colaborador bem","#4 Confirmar produção","#18 Corrigir e-mail"]},
+  {dt:"16/05/2025", dia:"Sexta", hora:"14h–17h", pauta:"Restrições e Bens: #1 produtos ocultos, #8/#9 scripts+bens, follow-up #11", status:"fut", itens:["#1 Produtos ocultos","#8 Scripts banco","#9 Base bens"]},
+  {dt:"19/05/2025", dia:"Segunda", hora:"14h–17h", pauta:"TOPs e Fluxos: #13 reembolso/antecipação, #14a diárias, #19 data necessidade, #15 dashboard", status:"fut", itens:["#13 TOPs reembolso","#14a Diárias","#19 Data necessidade","#15 Canceladas dash"]},
+  {dt:"23/05/2025", dia:"Sexta", hora:"14h–17h", pauta:"Técnicos: #12+#16 caracteres, #7 chamado foto, #14b links, validações", status:"fut", itens:["#12+#16 Caracteres","#7 Chamado foto","#14b Links externos"]},
+  {dt:"26/05/2025", dia:"Segunda", hora:"14h–17h", pauta:"Buffer — pendências restantes + revisão geral", status:"fut", itens:["Buffer"]},
+  {dt:"30/05/2025", dia:"Sexta", hora:"14h–17h", pauta:"Buffer — testes, validações, fechamento do mês", status:"fut", itens:["Testes e validações"]},
+  {dt:"02/06/2025", dia:"Segunda", hora:"14h–17h", pauta:"Junho — novos itens + follow-ups de maio", status:"fut", itens:["A definir"]},
+  {dt:"06/06/2025", dia:"Sexta", hora:"14h–17h", pauta:"Junho — a definir conforme progresso", status:"fut", itens:["A definir"]},
+];
+
+// ── STATE ───────────────────────────────────────────────────────────────────
+let items   = JSON.parse(localStorage.getItem('sky_items')   || 'null') || DEFAULT_ITEMS;
+let sessoes = JSON.parse(localStorage.getItem('sky_sessoes') || 'null') || DEFAULT_SESSOES;
+let agendas = JSON.parse(localStorage.getItem('sky_agendas') || 'null') || DEFAULT_AGENDAS;
+let filterPrio   = 'todos';
+let filterStatus = 'todos';
+
+function save(){
+  localStorage.setItem('sky_items',   JSON.stringify(items));
+  localStorage.setItem('sky_sessoes', JSON.stringify(sessoes));
+  localStorage.setItem('sky_agendas', JSON.stringify(agendas));
+  localStorage.setItem('sky_notes',   document.getElementById('ata-notes')?.value||'');
+  showToast();
+}
+function showToast(){
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+function resetData(){
+  if(!confirm('Apagar todas as edições e voltar ao padrão?')) return;
+  localStorage.clear();
+  location.reload();
+}
+
+// ── HELPERS ─────────────────────────────────────────────────────────────────
+const statusOpts = ['Concluído','Em andamento','Pendente','Bloqueado','A verificar'];
+const statusCls  = {'Concluído':'s-done','Em andamento':'s-prog','Pendente':'s-pend','Bloqueado':'s-block','A verificar':'s-check'};
+const statusLbl  = {'Concluído':'✓ concluído','Em andamento':'↻ andamento','Pendente':'○ pendente','Bloqueado':'✕ bloqueado','A verificar':'? verificar'};
+const prioCls    = {'Alta':'p-alta','Média':'p-media','Evolução':'p-evol','Backlog':'p-back'};
+const prioLbl    = {'Alta':'🔴 Alta','Média':'🟡 Média','Evolução':'🔵 Evolução','Backlog':'⚪ Backlog'};
+
+function statusSelect(idx, cur){
+  const cls = statusCls[cur]||'s-pend';
+  const lbl = statusLbl[cur]||cur;
+  return `<select class="status-select ${cls}" onchange="changeStatus(${idx},this)" title="Clique para mudar status">
+    ${statusOpts.map(o=>`<option value="${o}" ${o===cur?'selected':''}>${statusLbl[o]||o}</option>`).join('')}
+  </select>`;
+}
+function changeStatus(idx, el){
+  items[idx].status = el.value;
+  el.className = 'status-select ' + (statusCls[el.value]||'s-pend');
+  save();
+  renderDashboard();
+}
+function editable(val, idx, field, ph=''){
+  const safe = (val||'').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return `<span class="editable editable-placeholder" contenteditable="true" data-ph="${ph}" data-idx="${idx}" data-field="${field}" onblur="saveEdit(this)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.blur()}">${safe}</span>`;
+}
+function saveEdit(el){
+  const idx = +el.dataset.idx, field = el.dataset.field;
+  items[idx][field] = el.innerText.trim();
+  save();
+  renderDashboard();
+}
+
+// ── RENDER PENDÊNCIAS ────────────────────────────────────────────────────────
+function renderPend(){
+  const q = document.getElementById('srch').value.toLowerCase();
+  const tbody = document.getElementById('tbl-pend');
+  tbody.innerHTML = '';
+  items.forEach((d,i)=>{
+    const matchQ = !q || d.desc.toLowerCase().includes(q) || d.id.toLowerCase().includes(q) || d.tema.toLowerCase().includes(q);
+    const matchP = filterPrio==='todos' || d.prio===filterPrio;
+    const matchS = filterStatus==='todos' || d.status===filterStatus;
+    if(!matchQ||!matchP||!matchS) return;
+    const detId = 'det'+i;
+    tbody.innerHTML += `<tr>
+      <td><span class="id-badge">${d.id}</span>${d.novo?`<span class="novo-badge">novo</span>`:''}</td>
+      <td style="color:var(--text3);font-family:var(--mono);font-size:10px">${d.tema}</td>
+      <td>
+        ${editable(d.desc,i,'desc','descrição...')}
+        <div><button class="expand-btn" onclick="toggleDet('${detId}')">+ detalhes</button></div>
+        <div id="${detId}" style="display:none" class="row-det">${(d.det||'').replace(/</g,'&lt;')}</div>
+      </td>
+      <td><span class="prio-badge ${prioCls[d.prio]||''}">${prioLbl[d.prio]||d.prio}</span></td>
+      <td style="font-family:var(--mono);font-size:10px;color:var(--text3)">${editable(d.agenda,i,'agenda','agenda...')}</td>
+      <td>${statusSelect(i,d.status)}</td>
+      <td>${editable(d.prox,i,'prox','próximo passo...')}</td>
+      <td style="font-family:var(--mono);font-size:10px;color:var(--text3)">${editable(d.resp||'',i,'resp','resp...')}</td>
+    </tr>`;
+  });
+}
+function toggleDet(id){ const el=document.getElementById(id); el.style.display=el.style.display==='none'?'block':'none'; }
+function setF(type,val,el){
+  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  if(type==='prio'){ filterPrio=val; filterStatus='todos'; }
+  else { filterStatus=val; filterPrio='todos'; }
+  renderPend();
+}
+function addItem(){
+  const newId = '#'+(items.length+1);
+  items.push({id:newId,tema:'Novo',desc:'Nova pendência',prio:'Média',agenda:'A definir',status:'Pendente',prox:'',det:'',novo:true,resp:''});
+  save();
+  renderPend();
+}
+
+// ── RENDER DASHBOARD ─────────────────────────────────────────────────────────
+function renderDashboard(){
+  const cnt = {Concluído:0,'Em andamento':0,Pendente:0,Bloqueado:0,'A verificar':0};
+  items.forEach(d=>{ if(cnt[d.status]!==undefined) cnt[d.status]++; });
+  document.getElementById('cnt-done').textContent  = cnt['Concluído'];
+  document.getElementById('cnt-prog').textContent  = cnt['Em andamento'];
+  document.getElementById('cnt-pend').textContent  = cnt['Pendente'];
+  document.getElementById('cnt-block').textContent = cnt['Bloqueado'];
+  document.getElementById('cnt-check').textContent = cnt['A verificar'];
+
+  const alta = document.getElementById('dash-alta');
+  alta.innerHTML='';
+  items.filter(d=>d.prio==='Alta'&&d.status!=='Concluído').forEach(d=>{
+    const [cls] = [statusCls[d.status]||'s-pend'];
+    alta.innerHTML+=`<tr><td><span class="id-badge">${d.id}</span>${d.novo?'<span class="novo-badge">novo</span>':''}</td><td style="font-size:12px">${d.desc}</td><td><span class="status-select ${cls}" style="border-radius:999px;padding:3px 10px;font-family:var(--mono);font-size:10px;font-weight:600">${statusLbl[d.status]||d.status}</span></td></tr>`;
+  });
+  const prog = document.getElementById('dash-prog');
+  prog.innerHTML='';
+  items.filter(d=>d.status==='Em andamento').forEach(d=>{
+    prog.innerHTML+=`<tr><td><span class="id-badge">${d.id}</span></td><td style="font-size:12px">${d.desc}</td><td style="font-size:11px;color:var(--text3);font-family:var(--mono)">${d.prox||'—'}</td></tr>`;
+  });
+  const done = document.getElementById('dash-done');
+  done.innerHTML='';
+  items.filter(d=>d.status==='Concluído').forEach(d=>{
+    done.innerHTML+=`<tr><td><span class="id-badge">${d.id}</span></td><td style="font-size:12px">${d.desc}</td><td style="font-size:11px;color:var(--text3);font-family:var(--mono)">${d.det||'—'}</td></tr>`;
+  });
+}
+
+// ── RENDER HORAS ─────────────────────────────────────────────────────────────
+function renderHoras(){
+  const tbody = document.getElementById('tbl-horas');
+  tbody.innerHTML='';
+  sessoes.forEach((s,i)=>{
+    tbody.innerHTML+=`<tr>
+      <td style="font-family:var(--mono);font-size:11px;white-space:nowrap">${editable(s.data,i,'data','dd/mm/aaaa')}</td>
+      <td>${editable(s.sessao,i,'sessao','descrição da sessão...')}</td>
+      <td style="font-family:var(--mono);font-size:11px">${editable(s.dur,i,'dur','ex: 3h')}</td>
+      <td style="font-family:var(--mono);font-size:10px;color:var(--text3)">${editable(s.itens,i,'itens','#1 #2...')}</td>
+      <td style="font-size:11px;color:var(--text2)">${editable(s.resultado,i,'resultado','resultado...')}</td>
+    </tr>`;
+  });
+  // patch saveEdit para sessoes
+  document.querySelectorAll('#tbl-horas [data-idx]').forEach(el=>{
+    el.setAttribute('data-source','sessao');
+  });
+}
+// override saveEdit para sessoes
+const _origSaveEdit = window.saveEdit;
+window.saveEdit = function(el){
+  if(el.dataset.source==='sessao'){
+    const idx=+el.dataset.idx, field=el.dataset.field;
+    sessoes[idx][field]=el.innerText.trim();
+    save();
+  } else { _origSaveEdit(el); }
+};
+function addSessao(){
+  sessoes.push({data:'',sessao:'Nova sessão',dur:'3h',itens:'',resultado:''});
+  save(); renderHoras();
+}
+
+// ── RENDER AGENDA ─────────────────────────────────────────────────────────────
+function renderAgenda(){
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML='';
+  agendas.forEach(a=>{
+    const cc = {done:'c-done',next:'c-next',fut:'c-fut'}[a.status]||'c-fut';
+    const chip = {done:'✅ Realizada',next:'⏳ Próxima',fut:'🗓 Prevista'}[a.status]||'Prevista';
+    grid.innerHTML+=`<div class="cal-card ${cc}">
+      <div class="cal-hdr"><span class="cal-dt">${a.dt}</span><span class="cal-chip">${chip}</span></div>
+      <div class="cal-body">
+        <div class="cal-dia">${a.dia} · ${a.hora}</div>
+        <div style="margin-bottom:8px;font-size:11px">${a.pauta}</div>
+        ${a.itens.map(t=>`<span class="cal-tag">${t}</span>`).join('')}
+      </div>
+    </div>`;
+  });
+}
+
+// ── NOTES ────────────────────────────────────────────────────────────────────
+function saveNotes(){ save(); }
+
+// ── NAV ───────────────────────────────────────────────────────────────────────
+function showPage(id, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+  else document.querySelector(`.nav-btn[onclick*="${id}"]`)?.classList.add('active');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderDashboard();
+renderPend();
+renderHoras();
+renderAgenda();
+const savedNotes = localStorage.getItem('sky_notes');
+if(savedNotes && document.getElementById('ata-notes')) document.getElementById('ata-notes').value = savedNotes;
+</script>
+</body>
+</html>
